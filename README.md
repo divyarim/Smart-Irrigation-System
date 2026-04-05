@@ -5,6 +5,8 @@ This project is a **Precision Agriculture System** that uses **Artificial Intell
 
 The system takes inputs like **temperature, humidity, and rainfall** and predicts whether watering is needed.
 
+Live demo : https://smart-irrigation-system-1rme.onrender.com/
+
 ---
 
 ##  Features
