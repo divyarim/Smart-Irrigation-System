@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Irrigation System</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem;
+      --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9; --color-surface-offset: #edeae5;
+      --color-border: #d4d1ca; --color-divider: #dcd9d5; --color-text: #28251d; --color-text-muted: #6f6b63;
+      --color-text-faint: #a8a39a; --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-primary-highlight: #d8ecea;
+      --color-success: #437a22; --color-success-highlight: #dbe7d3; --color-warning: #c26a17; --color-warning-highlight: #f0dfcf;
+      --color-error: #a12c7b; --color-error-highlight: #ecd8e3; --color-blue: #006494; --color-blue-highlight: #d7e7ef;
+      --shadow-sm: 0 1px 2px rgba(40,37,29,.06); --shadow-md: 0 12px 32px rgba(40,37,29,.08); --shadow-lg: 0 24px 60px rgba(40,37,29,.12);
+      --radius-sm: .5rem; --radius-md: .9rem; --radius-lg: 1.25rem; --radius-xl: 1.75rem; --radius-full: 999px;
+      --transition: 220ms cubic-bezier(.16,1,.3,1);
+      --font-body: 'Satoshi', 'Inter', sans-serif; --font-display: 'General Sans', 'Satoshi', sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d; --color-surface-offset: #2a2825;
+      --color-border: #393836; --color-divider: #2b2a28; --color-text: #ece7dc; --color-text-muted: #b8b3a9;
+      --color-text-faint: #7c776d; --color-primary: #4f98a3; --color-primary-hover: #65aab4; --color-primary-highlight: #23363a;
+      --color-success: #78b850; --color-success-highlight: #263325; --color-warning: #ec9f4c; --color-warning-highlight: #3a2c1c;
+      --color-error: #db71b0; --color-error-highlight: #372231; --color-blue: #6fa8ca; --color-blue-highlight: #213645;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.22); --shadow-md: 0 12px 32px rgba(0,0,0,.34); --shadow-lg: 0 24px 60px rgba(0,0,0,.45);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{-webkit-text-size-adjust:none;text-size-adjust:none;scroll-behavior:smooth}
+    body{min-height:100dvh;background:radial-gradient(circle at top left, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 32%), radial-gradient(circle at bottom right, color-mix(in srgb, var(--color-blue) 10%, transparent), transparent 30%), var(--color-bg); color:var(--color-text); font:var(--text-base)/1.6 var(--font-body); overflow-x:hidden}
+    img,svg{display:block;max-width:100%} button,input{font:inherit} button{cursor:pointer;border:none} a{text-decoration:none;color:inherit}
+    :focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:var(--radius-sm)}
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+    .skip-link{position:absolute;left:-9999px;top:auto}.skip-link:focus{left:1rem;top:1rem;background:var(--color-surface);padding:.75rem 1rem;z-index:1000;border-radius:var(--radius-sm)}
+    .app-shell{max-width:1280px;margin:0 auto;padding:var(--space-6)}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-6)}
+    .brand{display:flex;align-items:center;gap:var(--space-3)}
+    .logo{width:48px;height:48px;padding:10px;border-radius:14px;background:linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 20%, var(--color-surface)), var(--color-surface-2));box-shadow:var(--shadow-sm)}
+    .brand h1{font:700 var(--text-lg)/1.1 var(--font-display);letter-spacing:-.03em}
+    .brand p{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .top-actions{display:flex;align-items:center;gap:var(--space-3)}
+    .icon-btn,.pill-btn{min-width:44px;min-height:44px;border:1px solid color-mix(in srgb, var(--color-text) 12%, transparent);background:color-mix(in srgb, var(--color-surface) 88%, transparent);backdrop-filter:blur(16px);border-radius:var(--radius-full);display:inline-flex;align-items:center;justify-content:center;transition:transform var(--transition),background var(--transition),border-color var(--transition),box-shadow var(--transition)}
+    .pill-btn{padding:0 1rem;gap:.6rem;color:var(--color-text-muted);font-size:var(--text-sm)}
+    .icon-btn:hover,.pill-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);border-color:color-mix(in srgb, var(--color-primary) 28%, var(--color-border))}
+
+    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:var(--space-6);align-items:stretch;margin-bottom:var(--space-6)}
+    .hero-card,.panel,.tips-card{background:color-mix(in srgb, var(--color-surface) 92%, transparent);border:1px solid color-mix(in srgb, var(--color-text) 10%, transparent);border-radius:var(--radius-xl);box-shadow:var(--shadow-md);backdrop-filter:blur(16px)}
+    .hero-card{padding:clamp(1.5rem,3vw,3rem);position:relative;overflow:hidden;isolation:isolate}
+    .hero-card::before,.hero-card::after{content:"";position:absolute;border-radius:50%;filter:blur(8px);opacity:.75;z-index:-1}
+    .hero-card::before{width:240px;height:240px;background:color-mix(in srgb, var(--color-primary) 18%, transparent);top:-70px;right:-60px;animation:float 7s ease-in-out infinite}
+    .hero-card::after{width:180px;height:180px;background:color-mix(in srgb, var(--color-blue) 12%, transparent);bottom:-60px;left:-40px;animation:float 9s ease-in-out infinite reverse}
+    .eyebrow{display:inline-flex;align-items:center;gap:.55rem;padding:.45rem .8rem;border-radius:var(--radius-full);background:var(--color-primary-highlight);color:var(--color-primary);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:var(--space-4)}
+    .hero-card h2{font:800 var(--text-xl)/1.02 var(--font-display);letter-spacing:-.045em;max-width:12ch;margin-bottom:var(--space-4)}
+    .hero-card p{max-width:56ch;color:var(--color-text-muted);margin-bottom:var(--space-6)}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+    .stat{padding:1rem;border-radius:1rem;background:color-mix(in srgb, var(--color-surface-2) 85%, transparent);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+    .stat strong{display:block;font:700 1.35rem/1 var(--font-display);font-variant-numeric:tabular-nums}
+    .stat span{display:block;margin-top:.35rem;font-size:var(--text-xs);color:var(--color-text-muted)}
+
+    .tips-card{padding:1.2rem;display:grid;gap:1rem;align-content:start}
+    .tips-card h3{font:700 var(--text-lg)/1.1 var(--font-display)}
+    .tip{padding:1rem;border-radius:1rem;background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+    .tip small{display:block;font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-faint);margin-bottom:.35rem}
+    .tip p{font-size:var(--text-sm);color:var(--color-text-muted)}
+
+    .content-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:var(--space-6)}
+    .panel{padding:clamp(1.2rem,2vw,1.8rem)}
+    .panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-5)}
+    .panel-header h3{font:700 var(--text-lg)/1.1 var(--font-display)}
+    .panel-header p{font-size:var(--text-sm);color:var(--color-text-muted);max-width:46ch}
+
+    .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-bottom:var(--space-5)}
+    .field{display:grid;gap:.55rem}
+    .field label{font-size:var(--text-sm);font-weight:700}
+    .field span{font-size:var(--text-xs);color:var(--color-text-muted)}
+    .input-wrap{position:relative}
+    .input-wrap svg{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--color-text-faint);pointer-events:none}
+    .field input{width:100%;min-height:56px;padding:.95rem 1rem .95rem 3rem;border-radius:1rem;border:1px solid color-mix(in srgb, var(--color-text) 12%, transparent);background:var(--color-surface-2);color:var(--color-text);transition:border-color var(--transition), box-shadow var(--transition), transform var(--transition)}
+    .field input::placeholder{color:var(--color-text-faint)}
+    .field input:hover{transform:translateY(-1px)}
+    .field input:focus{border-color:color-mix(in srgb, var(--color-primary) 60%, var(--color-border));box-shadow:0 0 0 4px color-mix(in srgb, var(--color-primary) 16%, transparent);outline:none}
+
+    .actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-4)}
+    .btn{min-height:48px;padding:.9rem 1.2rem;border-radius:999px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.7rem;transition:transform var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition)}
+    .btn-primary{background:var(--color-primary);color:white;box-shadow:0 12px 24px color-mix(in srgb, var(--color-primary) 24%, transparent)}
+    .btn-primary:hover{background:var(--color-primary-hover);transform:translateY(-2px)}
+    .btn-secondary{background:var(--color-surface-2);color:var(--color-text);border:1px solid color-mix(in srgb, var(--color-text) 10%, transparent)}
+    .btn-secondary:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+
+    .chips{display:flex;flex-wrap:wrap;gap:.6rem}
+    .chip{padding:.55rem .8rem;border-radius:999px;font-size:var(--text-xs);background:var(--color-surface-offset);color:var(--color-text-muted);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+
+    .result-card{display:grid;gap:1rem}
+    .status-banner{padding:1rem 1.1rem;border-radius:1rem;font-weight:700;display:flex;align-items:flex-start;gap:.85rem;border:1px solid transparent;transform-origin:top center;animation:popIn .45s var(--transition)}
+    .status-banner.success{background:var(--color-success-highlight);color:var(--color-success);border-color:color-mix(in srgb, var(--color-success) 25%, transparent)}
+    .status-banner.warning{background:var(--color-warning-highlight);color:var(--color-warning);border-color:color-mix(in srgb, var(--color-warning) 25%, transparent)}
+    .status-banner.error{background:var(--color-error-highlight);color:var(--color-error);border-color:color-mix(in srgb, var(--color-error) 25%, transparent)}
+    .status-banner.info{background:var(--color-blue-highlight);color:var(--color-blue);border-color:color-mix(in srgb, var(--color-blue) 25%, transparent)}
+
+    .prediction-meter{padding:1rem;border-radius:1.2rem;background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 9%, transparent)}
+    .meter-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);margin-bottom:.75rem}
+    .meter-track{position:relative;height:14px;border-radius:999px;background:color-mix(in srgb, var(--color-text) 10%, transparent);overflow:hidden}
+    .meter-fill{height:100%;width:18%;border-radius:999px;background:linear-gradient(90deg,var(--color-blue),var(--color-primary));transition:width 800ms cubic-bezier(.16,1,.3,1)}
+
+    .suggestion-list,.summary-list{display:grid;gap:.85rem}
+    .suggestion-item,.summary-item{display:flex;align-items:flex-start;gap:.85rem;padding:1rem;border-radius:1rem;background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+    .icon-badge{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:var(--color-primary-highlight);color:var(--color-primary)}
+    .suggestion-item strong,.summary-item strong{display:block;font-size:var(--text-sm)}
+    .suggestion-item p,.summary-item p{font-size:var(--text-sm);color:var(--color-text-muted)}
+
+    .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
+    .mini-card{padding:1rem;border-radius:1rem;background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+    .mini-card small{display:block;font-size:var(--text-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-faint);margin-bottom:.45rem}
+    .mini-card strong{font:700 1.1rem/1.1 var(--font-display)}
+    .mini-card p{margin-top:.45rem;font-size:var(--text-sm);color:var(--color-text-muted)}
+
+    .footer-note{margin-top:var(--space-5);font-size:var(--text-xs);color:var(--color-text-faint)}
+
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}
+    @keyframes popIn{0%{opacity:0;transform:translateY(8px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    .reveal{opacity:0;transform:translateY(18px);animation:popIn .6s var(--transition) forwards}
+    .reveal:nth-child(2){animation-delay:.08s}.reveal:nth-child(3){animation-delay:.16s}.reveal:nth-child(4){animation-delay:.24s}
+
+    @media (max-width: 1080px){.hero,.content-grid{grid-template-columns:1fr}.tips-card{order:2}.hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width: 760px){.app-shell{padding:1rem}.topbar{align-items:flex-start;flex-direction:column}.hero-stats,.form-grid,.mini-grid{grid-template-columns:1fr}.panel,.hero-card,.tips-card{border-radius:1.2rem}.hero-card h2{max-width:14ch}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AquaCrop logo">
+            <path d="M24 6C16.4 14 12 20.2 12 26.1C12 33.1 17.4 38 24 38C30.6 38 36 33.1 36 26.1C36 20.2 31.6 14 24 6Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M17 28.5C19.5 25.2 23.4 23 28 22" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Smart Irrigation System</h1>
+          <p>Beautiful crop-water predictions with actionable guidance.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" type="button" id="demoFill"><span>Use demo values</span></button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <article class="hero-card reveal">
+          <div class="eyebrow">Live decision support</div>
+          <h2>Water only when the crop truly needs it.</h2>
+          <p>This redesigned interface turns raw temperature, humidity, and rainfall readings into a clear irrigation decision, a confidence-style meter, and practical suggestions for dry, balanced, and rainy conditions.</p>
+          <div class="hero-stats">
+            <div class="stat"><strong id="tempPreview">28°C</strong><span>Field temperature</span></div>
+            <div class="stat"><strong id="humidPreview">62%</strong><span>Air humidity</span></div>
+            <div class="stat"><strong id="rainPreview">18 mm</strong><span>Recent rainfall</span></div>
+          </div>
+        </article>
+
+        <aside class="tips-card reveal">
+          <h3>Quick field tips</h3>
+          <div class="tip"><small>Dry day</small><p>Irrigate early morning or late evening to reduce evaporation losses.</p></div>
+          <div class="tip"><small>Balanced day</small><p>Use moderate watering and re-check moisture before the next cycle.</p></div>
+          <div class="tip"><small>Heavy rain</small><p>Pause irrigation, inspect drainage, and avoid root-zone waterlogging.</p></div>
+        </aside>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel reveal">
+          <div class="panel-header">
+            <div>
+              <h3>Field input panel</h3>
+              <p>Enter the latest sensor values and get an instant recommendation with better visual hierarchy, clearer labels, and a smoother workflow.</p>
+            </div>
+          </div>
+
+          <form id="irrigationForm" action="/predict" method="post" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="temperature">Temperature</label>
+                <div class="input-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4 4 0 1 0 5 0Z"/><path d="M12 9v8"/></svg>
+                  <input id="temperature" name="temperature" type="number" step="any" placeholder="e.g. 29" required aria-describedby="tempHelp" />
+                </div>
+                <span id="tempHelp">Ideal range reference: 18°C to 35°C.</span>
+              </div>
+
+              <div class="field">
+                <label for="humidity">Humidity</label>
+                <div class="input-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3C9 7 6 10.6 6 14a6 6 0 0 0 12 0c0-3.4-3-7-6-11Z"/></svg>
+                  <input id="humidity" name="humidity" type="number" step="any" placeholder="e.g. 65" required aria-describedby="humidityHelp" />
+                </div>
+                <span id="humidityHelp">Higher humidity usually reduces water demand.</span>
+              </div>
+
+              <div class="field">
+                <label for="rainfall">Rainfall</label>
+                <div class="input-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 16l-1.5 3M13 16l-1.5 3M18 16l-1.5 3"/><path d="M20 16a4 4 0 0 0 0-8 6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 8 16h12Z"/></svg>
+                  <input id="rainfall" name="rainfall" type="number" step="any" placeholder="e.g. 14" required aria-describedby="rainHelp" />
+                </div>
+                <span id="rainHelp">Rain above 40 mm often means irrigation should pause.</span>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="submit">Predict irrigation</button>
+              <button class="btn btn-secondary" type="button" id="resetBtn">Clear inputs</button>
+            </div>
+
+            <div class="chips" aria-label="Common scenarios">
+              <button type="button" class="chip preset" data-temp="34" data-humidity="28" data-rain="2">Hot & dry</button>
+              <button type="button" class="chip preset" data-temp="27" data-humidity="64" data-rain="14">Balanced weather</button>
+              <button type="button" class="chip preset" data-temp="23" data-humidity="88" data-rain="58">Rainy day</button>
+            </div>
+          </form>
+        </article>
+
+        <aside class="panel result-card reveal" aria-live="polite">
+          <div class="panel-header">
+            <div>
+              <h3>Decision output</h3>
+              <p>The result explains what to do next instead of showing only a short prediction sentence.</p>
+            </div>
+          </div>
+
+          <div id="statusBanner" class="status-banner info">
+            <div>💧</div>
+            <div>
+              <div>Waiting for field data.</div>
+              <small>Add sensor values to generate a recommendation.</small>
+            </div>
+          </div>
+
+          <div class="prediction-meter">
+            <div class="meter-head">
+              <strong>Irrigation need</strong>
+              <span id="meterLabel">Low preview</span>
+            </div>
+            <div class="meter-track" aria-hidden="true"><div id="meterFill" class="meter-fill"></div></div>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-card">
+              <small>Suggested action</small>
+              <strong id="actionText">Stand by</strong>
+              <p id="actionSubtext">The system will recommend watering, partial delay, or hold.</p>
+            </div>
+            <div class="mini-card">
+              <small>Risk signal</small>
+              <strong id="riskText">--</strong>
+              <p id="riskSubtext">Risk updates based on heat, humidity, and rain mix.</p>
+            </div>
+          </div>
+
+          <div class="summary-list" id="summaryList">
+            <div class="summary-item"><div class="icon-badge">1</div><div><strong>Smarter feedback</strong><p>Result cards now explain the decision instead of only echoing a prediction string.</p></div></div>
+            <div class="summary-item"><div class="icon-badge">2</div><div><strong>Scenario awareness</strong><p>Dry, moderate, and rainy situations each trigger different field guidance.</p></div></div>
+          </div>
+
+          <div class="suggestion-list" id="suggestions"></div>
+          <p class="footer-note">Tip: connect this UI to your Flask or FastAPI backend by keeping the form names as <code>temperature</code>, <code>humidity</code>, and <code>rainfall</code>.</p>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+    let currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    html.setAttribute('data-theme', currentTheme);
+    const renderThemeIcon = () => {
+      themeToggle.innerHTML = currentTheme === 'dark'
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      themeToggle.setAttribute('aria-label', currentTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    renderThemeIcon();
+    themeToggle.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', currentTheme);
+      renderThemeIcon();
+    });
+
+    const form = document.getElementById('irrigationForm');
+    const fields = {
+      temperature: document.getElementById('temperature'),
+      humidity: document.getElementById('humidity'),
+      rainfall: document.getElementById('rainfall')
+    };
+    const tempPreview = document.getElementById('tempPreview');
+    const humidPreview = document.getElementById('humidPreview');
+    const rainPreview = document.getElementById('rainPreview');
+    const statusBanner = document.getElementById('statusBanner');
+    const meterFill = document.getElementById('meterFill');
+    const meterLabel = document.getElementById('meterLabel');
+    const actionText = document.getElementById('actionText');
+    const actionSubtext = document.getElementById('actionSubtext');
+    const riskText = document.getElementById('riskText');
+    const riskSubtext = document.getElementById('riskSubtext');
+    const suggestions = document.getElementById('suggestions');
+
+    function updatePreview() {
+      tempPreview.textContent = `${fields.temperature.value || 28}°C`;
+      humidPreview.textContent = `${fields.humidity.value || 62}%`;
+      rainPreview.textContent = `${fields.rainfall.value || 18} mm`;
+    }
+
+    function classify(temp, humidity, rain) {
+      let score = 50;
+      score += Math.max(0, temp - 25) * 2.2;
+      score -= Math.max(0, humidity - 60) * 1.1;
+      score -= rain * 1.35;
+      if (humidity < 35) score += 12;
+      if (rain > 45) score -= 28;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+
+      if (rain > 45 || (humidity > 82 && temp < 25)) {
+        return {
+          tone: 'error', emoji: '', title: 'Do not irrigate now.', meter: Math.max(8, 28 - Math.floor(rain / 3)), label: 'Very low need',
+          action: 'Pause watering',
+          actionSub: 'Natural moisture is already high. Recheck after runoff settles.',
+          risk: 'Waterlogging',
+          riskSub: 'Inspect drainage channels and root-zone oxygen stress.',
+          suggestions: [
+            ['Drainage check', 'Walk the field edges and ensure excess water can leave the plot.'],
+            ['Delay next cycle', 'Wait for soil to drain before restarting irrigation scheduling.'],
+            ['Disease watch', 'High moisture can increase fungal pressure in dense crops.']
+          ]
+        };
+      }
+      if (score >= 68) {
+        return {
+          tone: 'warning', emoji: '', title: 'Irrigation recommended soon.', meter: score, label: 'High need',
+          action: 'Start irrigation',
+          actionSub: 'Use a full cycle in cooler hours for better absorption.',
+          risk: 'Moisture stress',
+          riskSub: 'High heat and low humidity can accelerate plant stress.',
+          suggestions: [
+            ['Best timing', 'Run irrigation in the early morning or after sunset.'],
+            ['Split cycles', 'Use shorter pulses if runoff happens on compact soil.'],
+            ['Mulch support', 'Mulching helps reduce evaporation under hot conditions.']
+          ]
+        };
+      }
+      return {
+        tone: 'success', emoji: '', title: 'Moderate irrigation is enough.', meter: Math.max(32, score), label: 'Balanced need',
+        action: 'Monitor and water lightly',
+        actionSub: 'Conditions are stable, so avoid over-irrigating.',
+        risk: 'Low immediate risk',
+        riskSub: 'Keep checking rainfall trends before the next schedule.',
+        suggestions: [
+          ['Use moderation', 'Apply a smaller watering cycle and observe soil response.'],
+          ['Track tomorrow', 'If rain is forecast, reduce the next irrigation round.'],
+          ['Sensor check', 'Compare this result with soil moisture for better accuracy.']
+        ]
+      };
+    }
+
+    function renderResult(data) {
+      statusBanner.className = `status-banner ${data.tone}`;
+      statusBanner.innerHTML = `<div>${data.emoji}</div><div><div>${data.title}</div><small>${data.actionSub}</small></div>`;
+      meterFill.style.width = `${data.meter}%`;
+      meterLabel.textContent = data.label;
+      actionText.textContent = data.action;
+      actionSubtext.textContent = data.actionSub;
+      riskText.textContent = data.risk;
+      riskSubtext.textContent = data.riskSub;
+      suggestions.innerHTML = data.suggestions.map((item, idx) => `
+        <div class="suggestion-item reveal" style="animation-delay:${idx * 0.06}s">
+          <div class="icon-badge">${idx + 1}</div>
+          <div><strong>${item[0]}</strong><p>${item[1]}</p></div>
+        </div>`).join('');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const temp = parseFloat(fields.temperature.value);
+      const humidity = parseFloat(fields.humidity.value);
+      const rain = parseFloat(fields.rainfall.value);
+      updatePreview();
+      renderResult(classify(temp, humidity, rain));
+    });
+
+    document.querySelectorAll('.preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fields.temperature.value = btn.dataset.temp;
+        fields.humidity.value = btn.dataset.humidity;
+        fields.rainfall.value = btn.dataset.rain;
+        updatePreview();
+        renderResult(classify(+btn.dataset.temp, +btn.dataset.humidity, +btn.dataset.rain));
+      });
+    });
+
+    document.getElementById('demoFill').addEventListener('click', () => {
+      fields.temperature.value = 31;
+      fields.humidity.value = 42;
+      fields.rainfall.value = 6;
+      updatePreview();
+      renderResult(classify(31, 42, 6));
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      form.reset();
+      updatePreview();
+      statusBanner.className = 'status-banner info';
+      statusBanner.innerHTML = '<div><div>Waiting for field data.</div><small>Add sensor values to generate a recommendation.</small></div>';
+      meterFill.style.width = '18%';
+      meterLabel.textContent = 'Low preview';
+      actionText.textContent = 'Stand by';
+      actionSubtext.textContent = 'The system will recommend watering, partial delay, or hold.';
+      riskText.textContent = '--';
+      riskSubtext.textContent = 'Risk updates based on heat, humidity, and rain mix.';
+      suggestions.innerHTML = '';
+    });
+
+    Object.values(fields).forEach(input => input.addEventListener('input', updatePreview));
+    updatePreview();
+  </script>
+</body>
+</html>
